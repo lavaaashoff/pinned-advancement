@@ -26,12 +26,12 @@ public abstract class AdvancementTabWideMixin {
 		return WideScreen.enabled() ? WideScreen.innerH(screen.height) : v;
 	}
 
-	@ModifyConstant(method = "extractContents", constant = @Constant(intValue = 117))
+	@ModifyConstant(method = "centerIfNeeded", constant = @Constant(intValue = 117))
 	private int pinnedadv$centerX(int v) {
 		return WideScreen.enabled() ? WideScreen.innerW(screen.width) / 2 : v;
 	}
 
-	@ModifyConstant(method = "extractContents", constant = @Constant(intValue = 56))
+	@ModifyConstant(method = "centerIfNeeded", constant = @Constant(intValue = 56))
 	private int pinnedadv$centerY(int v) {
 		return WideScreen.enabled() ? WideScreen.innerH(screen.height) / 2 : v;
 	}

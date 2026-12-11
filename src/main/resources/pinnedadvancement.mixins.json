@@ -11,6 +11,7 @@
     "AdvancementTabWideMixin",
     "AdvancementWidgetAccessor",
     "AdvancementWidgetMixin",
+    "AdvancementWidgetReloadedMixin",
     "AdvancementWidgetWideMixin",
     "ClientAdvancementsMixin",
     "KeyboardHandlerMixin"

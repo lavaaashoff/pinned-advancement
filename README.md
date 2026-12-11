@@ -6,7 +6,7 @@
 
 **Pin the advancement you are working on and see what is still missing — right on your HUD.**
 
-![Minecraft 26.3](https://img.shields.io/badge/Minecraft-26.3-62b47a?style=flat-square)
+![Minecraft 26.4](https://img.shields.io/badge/Minecraft-26.4-62b47a?style=flat-square)
 ![Fabric](https://img.shields.io/badge/loader-Fabric-dbd0b4?style=flat-square)
 ![Client side](https://img.shields.io/badge/side-client-4d9bff?style=flat-square)
 ![Java 25](https://img.shields.io/badge/Java-25-e76f00?style=flat-square)
@@ -32,6 +32,11 @@ Client-side Fabric mod. Works in singleplayer and on servers, including datapack
 | 📋 **Copy ID** | <kbd>Ctrl</kbd> + <kbd>C</kbd> while hovering an advancement in the menu copies its identifier (e.g. `minecraft:story/root`) to the clipboard. |
 | ⚙️ **Settings** | Window width, scale, background opacity, number of requirement lines, grid size, detailed / compact mode, progress bar on/off, wide menu on/off, and window position — drag it anywhere, it snaps to edges and center. |
 
+## 🤝 Compatibility
+
+**Advancements Reloaded** — pinning, the missing requirements grid, the blue frame and *Copy ID* work in its advancements screen.
+It has its own full-screen menu and search, so the wide menu and search of this mod turn off while it is installed.
+
 ## 🎮 Controls
 
 | Where | Action | What it does |
@@ -46,8 +51,8 @@ Client-side Fabric mod. Works in singleplayer and on servers, including datapack
 
 ## 📦 Installation
 
-1. Install [Fabric Loader](https://fabricmc.net/use/) **0.19+** for Minecraft **26.3**.
-2. Put [Fabric API](https://modrinth.com/mod/fabric-api) and `pinned-advancement-1.2.0.jar` into your `mods` folder.
+1. Install [Fabric Loader](https://fabricmc.net/use/) **0.19+** for Minecraft **26.4**.
+2. Put [Fabric API](https://modrinth.com/mod/fabric-api) and `pinned-advancement-1.3.0.jar` into your `mods` folder.
 3. *Optional:* [Mod Menu](https://modrinth.com/mod/modmenu) — to open the settings screen.
 
 Settings and pins are stored in `config/pinnedadvancement.json`.
@@ -60,7 +65,7 @@ Requires **JDK 25**.
 ./gradlew jar
 ```
 
-The jar is written to `build/libs/pinned-advancement-1.2.0.jar`.
+The jar is written to `build/libs/pinned-advancement-1.3.0.jar`.
 Mod Menu is a compile-only dependency from the [TerraformersMC maven](https://maven.terraformersmc.com/) and is not bundled.
 
 ## 🗂️ Project layout

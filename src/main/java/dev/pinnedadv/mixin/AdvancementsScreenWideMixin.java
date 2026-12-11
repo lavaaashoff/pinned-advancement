@@ -19,7 +19,7 @@ import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientAdvancements;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -95,11 +95,11 @@ public abstract class AdvancementsScreenWideMixin extends Screen {
 		int right = leftPos + WideScreen.windowW(width);
 		int bottom = topPos + WideScreen.windowH(height);
 		// vanilla fills 8 tabs above, then up to 8 below (32 px apart); keep the button clear of those
-		int below = Mth.clamp(tabs.size() - 8, 0, 8);
+		int below = Math.clamp(tabs.size() - 8, 0, 8);
 		int free = right - (leftPos + below * 32 + 4);
 		layout.visitWidgets(w -> {
 			if (w instanceof Button) {
-				w.setWidth(Mth.clamp(free, 40, 200));
+				w.setWidth(Math.clamp(free, 40, 200));
 				w.setX(right - w.getWidth());
 				w.setY(bottom + 3);
 			} else if (w instanceof StringWidget) {
@@ -111,12 +111,12 @@ public abstract class AdvancementsScreenWideMixin extends Screen {
 	}
 
 	@Inject(method = "extractWindow", at = @At("HEAD"), cancellable = true)
-	private void pinnedadv$extractWindow(GuiGraphicsExtractor g, int mouseX, int mouseY, CallbackInfo ci) {
+	private void pinnedadv$extractWindow(GuiGraphicsExtractor g, CallbackInfo ci) {
 		if (!WideScreen.enabled()) return;
 		int x = leftPos, y = topPos, w = WideScreen.windowW(width), h = WideScreen.windowH(height);
 		pinnedadv$frame(g, x, y, w, h);
 		if (tabs.size() > 1) {
-			for (AdvancementTab tab : tabs.values()) tab.extractTab(g, x, y, mouseX, mouseY, tab == selectedTab);
+			for (AdvancementTab tab : tabs.values()) tab.extractTab(g, x, y, tab == selectedTab);
 			for (AdvancementTab tab : tabs.values()) tab.extractIcon(g, x, y);
 		}
 
@@ -138,7 +138,7 @@ public abstract class AdvancementsScreenWideMixin extends Screen {
 		if (font.width(title) > max) title = font.plainSubstrByWidth(title, Math.max(0, max - font.width("…"))) + "…";
 		g.text(font, title, x + 8, y + 6, 0xFF404040, false);
 
-		if (pinnedadv$search != null) pinnedadv$search.extractRenderState(g, mouseX, mouseY, 0);
+		if (pinnedadv$search != null) pinnedadv$search.extractRenderState(g);
 		ci.cancel();
 	}
 
@@ -160,7 +160,7 @@ public abstract class AdvancementsScreenWideMixin extends Screen {
 	private static void pinnedadv$tile(GuiGraphicsExtractor g, int x, int y, int w, int h, int u, int v, int uw, int vh) {
 		for (int dx = 0; dx < w; dx += uw) {
 			for (int dy = 0; dy < h; dy += vh) {
-				g.blit(RenderPipelines.GUI_TEXTURED, WINDOW_LOCATION, x + dx, y + dy, u, v,
+				g.blit(GuiPipeline.TEXTURED, WINDOW_LOCATION, x + dx, y + dy, u, v,
 						Math.min(uw, w - dx), Math.min(vh, h - dy), 256, 256);
 			}
 		}
@@ -173,7 +173,7 @@ public abstract class AdvancementsScreenWideMixin extends Screen {
 		pinnedadv$search = null;
 		WideScreen.dropdown = null;
 		if (!WideScreen.enabled()) return;
-		int w = Mth.clamp(WideScreen.windowW(width) / 3, 60, 120);
+		int w = Math.clamp(WideScreen.windowW(width) / 3, 60, 120);
 		EditBox s = new EditBox(font, 0, 0, w, 12, Component.translatable("pinnedadvancement.search.hint"));
 		s.setHint(Component.translatable("pinnedadvancement.search.hint").withStyle(ChatFormatting.DARK_GRAY));
 		s.setMaxLength(64);
@@ -207,7 +207,7 @@ public abstract class AdvancementsScreenWideMixin extends Screen {
 		pinnedadv$listX = s.getX() + s.getWidth() - pinnedadv$listW;
 		pinnedadv$listY = s.getY() + s.getHeight() + 1;
 		int fit = (topPos + h - 10 - pinnedadv$listY - 2) / ROW;
-		pinnedadv$rows = Mth.clamp(Math.min(fit, WideScreen.count()), 1, MAX_ROWS);
+		pinnedadv$rows = Math.clamp(Math.min(fit, WideScreen.count()), 1, MAX_ROWS);
 	}
 
 	@Inject(method = "tick", at = @At("TAIL"))
@@ -228,7 +228,8 @@ public abstract class AdvancementsScreenWideMixin extends Screen {
 	}
 
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
-	private void pinnedadv$extractList(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+	private void pinnedadv$extractList(GuiGraphicsExtractor g, CallbackInfo ci) {
+		int mouseX = g.mouseX(), mouseY = g.mouseY();
 		if (!pinnedadv$listOpen()) {
 			WideScreen.dropdown = null;
 			return;
@@ -237,7 +238,7 @@ public abstract class AdvancementsScreenWideMixin extends Screen {
 		int x = pinnedadv$listX, y = pinnedadv$listY, w = pinnedadv$listW, h = pinnedadv$listHeight();
 		int n = WideScreen.count(), rows = pinnedadv$rows;
 		WideScreen.dropdown = new int[]{x, y, w, h};
-		WideScreen.listScroll = Mth.clamp(WideScreen.listScroll, 0, Math.max(0, n - rows));
+		WideScreen.listScroll = Math.clamp(WideScreen.listScroll, 0, Math.max(0, n - rows));
 
 		g.nextStratum();
 		g.fill(x, y, x + w, y + h, 0xFF101010);
@@ -272,7 +273,8 @@ public abstract class AdvancementsScreenWideMixin extends Screen {
 
 	/** No advancement tooltip under the open dropdown. */
 	@Inject(method = "extractTooltips", at = @At("HEAD"), cancellable = true)
-	private void pinnedadv$noTooltipUnderList(GuiGraphicsExtractor g, int mouseX, int mouseY, CallbackInfo ci) {
+	private void pinnedadv$noTooltipUnderList(GuiGraphicsExtractor g, CallbackInfo ci) {
+		int mouseX = g.mouseX(), mouseY = g.mouseY();
 		if (pinnedadv$listOpen() && WideScreen.overDropdown(mouseX, mouseY)) ci.cancel();
 	}
 
@@ -295,7 +297,7 @@ public abstract class AdvancementsScreenWideMixin extends Screen {
 	@Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
 	private void pinnedadv$scrollList(double mx, double my, double sx, double sy, CallbackInfoReturnable<Boolean> cir) {
 		if (pinnedadv$listOpen() && WideScreen.overDropdown(mx, my)) {
-			WideScreen.listScroll = Mth.clamp(WideScreen.listScroll - (int) Math.signum(sy), 0,
+			WideScreen.listScroll = Math.clamp(WideScreen.listScroll - (int) Math.signum(sy), 0,
 					Math.max(0, WideScreen.count() - pinnedadv$rows));
 			cir.setReturnValue(true);
 		}
@@ -350,7 +352,7 @@ public abstract class AdvancementsScreenWideMixin extends Screen {
 			int visibleW = pinnedadv$listOpen() ? Math.max(60, pinnedadv$listX - (leftPos + 9) - 4) : iw;
 			double sx = pinnedadv$center(iw, target.getX() + 16, a.pinnedadv$getMinX(), a.pinnedadv$getMaxX());
 			if (visibleW < iw && a.pinnedadv$getMaxX() - a.pinnedadv$getMinX() > iw) {
-				sx = Mth.clamp(visibleW / 2.0 - (target.getX() + 16), -(a.pinnedadv$getMaxX() - iw), -a.pinnedadv$getMinX());
+				sx = Math.clamp(visibleW / 2.0 - (target.getX() + 16), -(a.pinnedadv$getMaxX() - iw), -a.pinnedadv$getMinX());
 			}
 			a.pinnedadv$setScrollX(sx);
 			a.pinnedadv$setScrollY(pinnedadv$center(ih, target.getY() + 13, a.pinnedadv$getMinY(), a.pinnedadv$getMaxY()));
@@ -363,6 +365,6 @@ public abstract class AdvancementsScreenWideMixin extends Screen {
 	@Unique
 	private static double pinnedadv$center(int size, int pos, int min, int max) {
 		if (max - min <= size) return size / 2.0 - (max + min) / 2.0;
-		return Mth.clamp(size / 2.0 - pos, -(max - size), -min);
+		return Math.clamp(size / 2.0 - pos, -(max - size), -min);
 	}
 }

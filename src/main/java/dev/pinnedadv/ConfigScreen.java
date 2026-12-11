@@ -67,11 +67,11 @@ public final class ConfigScreen extends Screen {
 		addRenderableWidget(CycleButton.onOffBuilder(c.progressBar)
 				.create(rx, y, w, 20, Component.translatable("pinnedadvancement.config.progressbar"), (b, v) -> c.progressBar = v));
 		y += step;
-		CycleButton<Boolean> wide = addRenderableWidget(CycleButton.onOffBuilder(c.expandWindow && !WideScreen.ADVANCEMENT_INFO)
+		CycleButton<Boolean> wide = addRenderableWidget(CycleButton.onOffBuilder(c.expandWindow && !WideScreen.MENU_MOD)
 				.create(rx, y, w, 20, Component.translatable("pinnedadvancement.config.wide"), (b, v) -> c.expandWindow = v));
 		wide.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(
-				WideScreen.ADVANCEMENT_INFO ? "pinnedadvancement.config.wide.advinfo" : "pinnedadvancement.config.wide.tooltip")));
-		wide.active = !WideScreen.ADVANCEMENT_INFO;
+				WideScreen.MENU_MOD ? "pinnedadvancement.config.wide.othermod" : "pinnedadvancement.config.wide.tooltip")));
+		wide.active = !WideScreen.MENU_MOD;
 		y += step;
 		keyButton = addRenderableWidget(Button.builder(keyLabel(), b -> {
 			listening = true;
@@ -132,17 +132,18 @@ public final class ConfigScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(g, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX(), mouseY = g.mouseY();
+		super.extractRenderState(g);
 		g.centeredText(font, title, width / 2, titleY, 0xFFFFFFFF);
 		HudData d = PinnedHud.currentData();
 		PinnedHud.render(g, d != null ? d : HudData.sample(), Config.get());
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+	public void extractBackground(GuiGraphicsExtractor g) {
 		// in a world: keep it visible (no blur) so the preview is seen over the game
-		if (minecraft.level == null) super.extractBackground(g, mouseX, mouseY, delta);
+		if (minecraft.level == null) super.extractBackground(g);
 	}
 
 	@Override
@@ -156,7 +157,7 @@ public final class ConfigScreen extends Screen {
 		private final DoubleFunction<Component> label;
 
 		Slider(int x, int y, int w, double value, DoubleConsumer apply, DoubleFunction<Component> label) {
-			super(x, y, w, 20, Component.empty(), Mth.clamp(value, 0, 1));
+			super(x, y, w, 20, Component.empty(), Math.clamp(value, 0, 1));
 			this.apply = apply;
 			this.label = label;
 			updateMessage();

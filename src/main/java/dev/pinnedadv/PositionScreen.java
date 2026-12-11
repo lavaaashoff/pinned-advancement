@@ -26,8 +26,9 @@ public final class PositionScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(g, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX(), mouseY = g.mouseY();
+		super.extractRenderState(g);
 		// guide lines (edges / centre) for snapping
 		int c = 0x40FFFFFF;
 		g.fill(width / 2, 0, width / 2 + 1, height, c);
@@ -45,8 +46,8 @@ public final class PositionScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-		if (minecraft.level == null) super.extractBackground(g, mouseX, mouseY, delta);
+	public void extractBackground(GuiGraphicsExtractor g) {
+		if (minecraft.level == null) super.extractBackground(g);
 	}
 
 	@Override

@@ -8,7 +8,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.advancements.AdvancementWidgetType;
 import net.minecraft.client.multiplayer.ClientAdvancements;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -124,11 +124,11 @@ public final class PinnedHud {
 
 		// body (dark box) under the title bar
 		if (alpha > 0) {
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, TITLE_BOX, 3, BAR_H - 2, w - 6, l.height - (BAR_H - 2), bg);
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, AdvancementWidgetType.UNOBTAINED.boxSprite(), 0, 0, w, BAR_H, bg);
+			g.blitSprite(GuiPipeline.TEXTURED, TITLE_BOX, 3, BAR_H - 2, w - 6, l.height - (BAR_H - 2), bg);
+			g.blitSprite(GuiPipeline.TEXTURED, AdvancementWidgetType.UNOBTAINED.boxSprite(), 0, 0, w, BAR_H, bg);
 		}
 		// frame + icon, always opaque
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, frameSprite(d.type()), 0, 0, 26, 26, PINNED_TINT);
+		g.blitSprite(GuiPipeline.TEXTURED, frameSprite(d.type()), 0, 0, 26, 26, PINNED_TINT);
 		g.fakeItem(d.icon(), 5, 5);
 
 		int ty = (BAR_H - l.title().size() * font.lineHeight) / 2 + 1;

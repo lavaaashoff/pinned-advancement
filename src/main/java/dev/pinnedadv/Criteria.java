@@ -229,7 +229,22 @@ public final class Criteria {
 				return SpawnEggItem.byId(BuiltInRegistries.ENTITY_TYPE.getValue(id)).map(h -> new ItemStack(h.value())).orElse(ItemStack.EMPTY);
 		}
 		if (kind.equals("enchantment")) return new ItemStack(Items.ENCHANTED_BOOK);
+		if (kind.equals("block")) return blockPickItem(ns, path);
 		return ItemStack.EMPTY;
+	}
+
+	/** Blocks without an item of their own (carrots, potatoes, melon_stem...): the item pick-block gives for them. */
+	private static ItemStack blockPickItem(String ns, String path) {
+		Identifier id = Identifier.tryParse(ns + ":" + path);
+		var level = net.minecraft.client.Minecraft.getInstance().level;
+		if (id == null || level == null || !BuiltInRegistries.BLOCK.containsKey(id)) return ItemStack.EMPTY;
+		try {
+			ItemStack st = BuiltInRegistries.BLOCK.getValue(id).defaultBlockState()
+					.getCloneItemStack(level, net.minecraft.core.BlockPos.ZERO, false);
+			return st == null ? ItemStack.EMPTY : st.copyWithCount(1);
+		} catch (RuntimeException e) {
+			return ItemStack.EMPTY;
+		}
 	}
 
 	/** Every criterion row: for search in the full list screen. */

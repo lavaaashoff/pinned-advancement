@@ -8,12 +8,22 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import java.util.List;
 import java.util.Set;
 
-/** AdvancementInfo patches the same constants; with it installed our *Wide* mixins are skipped. */
+/**
+ * Mods that widen or replace the advancement menu themselves: with one installed our *Wide* mixins are skipped.
+ * The *Reloaded* mixins only apply when Advancements Reloaded is present.
+ */
 public final class WideMixinPlugin implements IMixinConfigPlugin {
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
 		// not via WideScreen: loading it here could pull in Minecraft classes before they are mixed
-		return !mixinClassName.endsWith("WideMixin") || !FabricLoader.getInstance().isModLoaded("advancementinfo");
+		if (mixinClassName.endsWith("WideMixin")) return !menuModLoaded();
+		if (mixinClassName.endsWith("ReloadedMixin")) return FabricLoader.getInstance().isModLoaded("advancements_reloaded");
+		return true;
+	}
+
+	public static boolean menuModLoaded() {
+		FabricLoader l = FabricLoader.getInstance();
+		return l.isModLoaded("advancementinfo") || l.isModLoaded("advancements_reloaded");
 	}
 
 	@Override public void onLoad(String mixinPackage) {}

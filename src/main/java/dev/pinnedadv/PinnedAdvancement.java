@@ -61,20 +61,31 @@ public final class PinnedAdvancement implements ClientModInitializer {
 		if (!e.hasControlDown() || e.hasShiftDown() || e.hasAltDown()) return false;
 		Minecraft mc = Minecraft.getInstance();
 		net.minecraft.client.gui.screens.Screen screen = mc.gui.screen();
-		if (!(screen instanceof AdvancementsScreen)) return false;
-		if (screen.getFocused() instanceof net.minecraft.client.gui.components.EditBox) return false;
-		AdvancementTab tab = ((AdvancementsScreenMixin) screen).pinnedadv$getSelectedTab();
-		if (tab == null) return false;
-		AdvancementWidget hovered = ((AdvancementTabAccessor) tab).pinnedadv$getHovered();
+		if (screen == null) return false;
+		// text selected in a focused text field (e.g. a search box) is copied as usual
+		if (screen.getFocused() instanceof net.minecraft.client.gui.components.EditBox box && !box.getHighlighted().isEmpty()) return false;
+		AdvancementHolder hovered = hoveredAt(screen,
+				mc.mouseHandler.getScaledXPos(mc.getWindow()), mc.mouseHandler.getScaledYPos(mc.getWindow()));
 		if (hovered == null) return false;
-		if (action == 1) mc.keyboardHandler.setClipboard(hovered.getAdvancement().id().toString()); // press only, not repeats/release
+		if (action == 1) mc.keyboardHandler.setClipboard(hovered.id().toString()); // press only, not repeats/release
 		return true;
+	}
+
+	/** The advancement under the mouse in the vanilla menu or in Advancements Reloaded's own screen, or null. */
+	public static AdvancementHolder hoveredAt(net.minecraft.client.gui.screens.Screen screen, double mx, double my) {
+		if (screen instanceof AdvancementsScreen) {
+			AdvancementTab tab = ((AdvancementsScreenMixin) screen).pinnedadv$getSelectedTab();
+			if (tab == null) return null;
+			AdvancementWidget w = ((AdvancementTabAccessor) tab).pinnedadv$getHovered();
+			return w == null ? null : w.getAdvancement();
+		}
+		return ReloadedCompat.hovered(screen, mx, my);
 	}
 
 	@Override
 	public void onInitializeClient() {
 		Config.load();
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "pinned"), (g, delta) -> {
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "pinned"), g -> {
 			try {
 				PinnedHud.renderInGame(g);
 			} catch (Throwable t) {
@@ -85,26 +96,24 @@ public final class PinnedAdvancement implements ClientModInitializer {
 
 
 		// Shift + left click on an advancement pins / unpins it. Fabric's screen event fires before the
-		// screen's own mouseClicked, so other mods hooking that method (e.g. AdvancementInfo) don't swallow it.
+		// screen's own mouseClicked, so other mods hooking that method don't swallow it.
 		ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
-			if (!(screen instanceof AdvancementsScreen)) return;
+			if (!(screen instanceof AdvancementsScreen) && !ReloadedCompat.isScreen(screen)) return;
 			ScreenMouseEvents.allowMouseClick(screen).register((s, e) -> {
 				boolean pin = e.button() == InputConstants.MOUSE_BUTTON_LEFT && e.hasShiftDown();
 				boolean list = e.button() == InputConstants.MOUSE_BUTTON_RIGHT;
 				if (!pin && !list) return true;
 				if (WideScreen.overDropdown(e.x(), e.y())) return true;
-				AdvancementTab tab = ((AdvancementsScreenMixin) s).pinnedadv$getSelectedTab();
-				if (tab == null) return true;
-				AdvancementWidget hovered = ((AdvancementTabAccessor) tab).pinnedadv$getHovered();
+				AdvancementHolder hovered = hoveredAt(s, e.x(), e.y());
 				if (hovered == null) return true;
 				if (list) {
-					if (!MissingScreen.hasItems(hovered.getAdvancement())) return true;
-					client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
-					client.gui.setScreen(new MissingScreen(s, hovered.getAdvancement()));
+					if (!MissingScreen.hasItems(hovered)) return true;
+					client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
+					client.gui.setScreen(new MissingScreen(s, hovered));
 					return false;
 				}
-				togglePin(hovered.getAdvancement());
-				client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+				togglePin(hovered);
+				client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 				return false;
 			});
 		});

@@ -64,7 +64,8 @@ public final class MissingScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX(), mouseY = g.mouseY();
 		HudData d = data();
 		List<HudData.Row> list = d == null ? List.of() : itemRows(d);
 		int pages = Math.max(1, (list.size() + perPage() - 1) / perPage());
@@ -74,7 +75,7 @@ public final class MissingScreen extends Screen {
 
 		// window: vanilla container look
 		panel(g, left, top, winW, winH);
-		super.extractRenderState(g, mouseX, mouseY, delta);
+		super.extractRenderState(g);
 
 		// header: icon + title on the first line, counter + progress bar on the second
 		boolean titleHover = false;

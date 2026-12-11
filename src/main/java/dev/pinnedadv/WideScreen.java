@@ -18,14 +18,15 @@ import java.util.Set;
 
 /** Full-screen advancement window (like AdvancementInfo) and the state of its search box. */
 public final class WideScreen {
-	public static final boolean ADVANCEMENT_INFO = FabricLoader.getInstance().isModLoaded("advancementinfo");
+	/** Another installed mod draws the advancement menu itself (widened or replaced): ours steps aside. */
+	public static final boolean MENU_MOD = WideMixinPlugin.menuModLoaded();
 	public static final int MARGIN = 30;
 	public static final int VANILLA_W = 252, VANILLA_H = 140;
 
 	private WideScreen() {}
 
 	public static boolean enabled() {
-		return !ADVANCEMENT_INFO && Config.get().expandWindow;
+		return !MENU_MOD && Config.get().expandWindow;
 	}
 
 	public static int windowW(int screenW) { return Math.max(VANILLA_W, screenW - 2 * MARGIN); }
